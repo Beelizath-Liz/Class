@@ -39,7 +39,7 @@ void limparTela(void); // limpa a tela do terminal e joga o cursor para o topo
 const char *corFundoANSI(int cor); // retorna a sequencia ANSI de cor correspondente ao numero da cor
 const char *nomeCor(int cor); // retorna o nome da cor correspondente ao numero da cor
 
-// prototipos das funcoes de ranking (arquivo binario)
+// prototipos das funcoes de ranking
 int compararRanking(const void *a, const void *b); // criterio de ordenacao usado pelo qsort no ranking
 int registrarNoRanking(const Partida *p); // grava/atualiza o ranking em arquivo binario e retorna a posicao
 void exibirRankingSeExistir(void); // le e exibe o ranking salvo, se houver registros
@@ -51,7 +51,7 @@ void liberarFrascos(Partida *p); // libera toda a memoria alocada dos frascos e 
 void gerarFrascosAleatorios(Partida *p); // embaralha as cores e preenche os frascos iniciais
 void criarperfil(Partida *jogador); // le nome e dificuldade, configura o nivel e cria a partida
 
-// prototipos das funcoes de salvamento, validacao e carregamento (.potion)
+// prototipos das funcoes de salvamento, validacao e carregamento .potion
 void garantirExtensaoPotion(char *destino, size_t tamDestino, const char *entrada); // garante o final ".potion"
 int validarFrascosCarregados(int **frascos, int numFrascos, int numCores); // valida valores, sem buracos e 4 de cada cor
 int salvarJogo(const Partida *p); // salva o estado da partida em arquivo texto (.potion)
