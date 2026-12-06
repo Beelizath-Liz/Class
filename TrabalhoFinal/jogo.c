@@ -1,9 +1,7 @@
-/*
-- Nome: Elizabeth Ferreira
-- Matricula: [coloque sua matricula aqui]
-- Disciplina: BCC201 - Introducao a Programacao (UFOP)
-- Projeto: Potion Sort
- */
+// - Nome: Elizabeth Ferreira
+// - Matricula: 26.2.4167
+// - Disciplina: Introducao a Programacao (UFOP)
+// - Projeto: Potion Sort
 
 #include <stdio.h>  // entrada e saida (printf, scanf, fopen, fread, fwrite, etc.)
 #include <stdlib.h> // alocacao dinamica (malloc, calloc, free), rand, srand e qsort
@@ -14,27 +12,26 @@
     #include <windows.h>
 #endif
 
-#define True 1                      // deixa o loop principal bem legivel
 #define MAX_RANKING 10              // limite de ate 10 jogadores no ranking
 #define ARQUIVO_RANKING "ranking.rnk" // nome do arquivo binario do ranking
 #define MAX_NOME 51                 // 50 caracteres + '\0' para o nome do jogador
 #define MAX_CAMINHO 128             // tamanho maximo do nome/caminho do arquivo de save
 #define CAPACIDADE_FRASCO 4         // cada frasco cabe 4 unidades de liquido
 
-typedef struct { /* Estrutura reduzida usada apenas para o ranking */
+typedef struct { // Estrutura reduzida usada apenas para o ranking
     char nome[51];
     int nivel;
     int movimentos;
 } Ranking;
 
-typedef struct { /* Estrutura usada para criar o perfil e controlar o estado do jogo */
+typedef struct { // Estrutura usada para criar o perfil e controlar o estado do jogo
     char nome[MAX_NOME];
-    int nivel;           /* 1 = Facil, 2 = Medio, 3 = Dificil */
-    int numCores;        /* 3, 5 ou 7 */
-    int numFrascos;      /* 5, 7 ou 9 */
-    int movimentos;      /* Comeca em 0 */
-    int jogoAtivo;       /* 1 se ha partida em andamento, 0 caso contrario */
-    int **frascos;       /* Matriz alocada dinamicamente: [numFrascos][CAPACIDADE_FRASCO] */
+    int nivel;           // 1 = Facil, 2 = Medio, 3 = Dificil
+    int numCores;        // 3, 5 ou 7
+    int numFrascos;      // 5, 7 ou 9
+    int movimentos;      // Comeca em 0
+    int jogoAtivo;       // 1 se ha partida em andamento, 0 caso contrario
+    int **frascos;       // Matriz alocada dinamicamente: [numFrascos][CAPACIDADE_FRASCO]
 } Partida;
 
 // prototipos das funcoes de menu, interface e terminal
@@ -81,7 +78,7 @@ int main(void) {
     srand((unsigned int)time(NULL)); // muda a semente aleatoria a cada execucao
     inicializarPartidaVazia(&jogador); // comeca a struct limpa (sem partida ativa e frascos = NULL)
 
-    while (True) {
+    while (1) {
         menuResult = menu();
 
         switch (menuResult) {
@@ -170,13 +167,13 @@ void limparTela(void) { // funcao que limpa a tela e volta o cursor pro inicio
 
 const char *corFundoANSI(int cor) { // seta a combinacao de cor ANSI para cada numero de liquido
     switch (cor) {
-        case 1: return "\033[41m\033[97m"; /* Vermelho (fundo vermelho, texto branco) */
-        case 2: return "\033[42m\033[30m"; /* Verde (fundo verde, texto preto) */
-        case 3: return "\033[43m\033[30m"; /* Amarelo (fundo amarelo, texto preto) */
-        case 4: return "\033[44m\033[97m"; /* Azul (fundo azul, texto branco) */
-        case 5: return "\033[45m\033[97m"; /* Roxo / Magenta */
-        case 6: return "\033[46m\033[30m"; /* Ciano */
-        case 7: return "\033[47m\033[30m"; /* Branco */
+        case 1: return "\033[41m\033[97m"; // Vermelho (fundo vermelho, texto branco)
+        case 2: return "\033[42m\033[30m"; // Verde (fundo verde, texto preto)
+        case 3: return "\033[43m\033[30m"; // Amarelo (fundo amarelo, texto preto)
+        case 4: return "\033[44m\033[97m"; // Azul (fundo azul, texto branco)
+        case 5: return "\033[45m\033[97m"; // Roxo / Magenta
+        case 6: return "\033[46m\033[30m"; // Ciano
+        case 7: return "\033[47m\033[30m"; // Branco
         default: return "\033[0m";        // reseta qualquer formatacao de cor
     }
 }
@@ -579,7 +576,7 @@ int carregarJogo(Partida *p) { // le um arquivo .potion, valida e restaura o est
     char nomeBase[MAX_CAMINHO];
     char nomeArquivo[MAX_CAMINHO];
 
-    printf("\nDigite o nome do arquivo salvo (ex.: meu_jogo ou meu_jogo.potion): ");
+    printf("\nDigite o nome do arquivo salvo (ex.: jogo ou jogo.potion): ");
     if (scanf(" %119[^\n]", nomeBase) != 1) {
         limpar_buffer();
         printf("Nome de arquivo invalido.\n");
@@ -811,7 +808,7 @@ void jogarPartida(Partida *p) { // loop da rodada ate vencer ou voltar para o me
         return;
     }
 
-    while (True) {
+    while (1) {
         imprimirFrascos(p, aviso);
         aviso[0] = '\0'; // limpa o aviso depois de mostrar uma vez
 
