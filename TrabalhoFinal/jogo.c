@@ -66,8 +66,8 @@ void imprimirFrascos(const Partida *p, const char *mensagemStatus); // desenha o
 void jogarPartida(Partida *p); // loop principal da partida: le comandos, move liquido e checa vitoria
 
 int main(void) {
-    char menuResult;
-    Partida jogador;
+    char menuResult; //fala pra main a opção escolhida no menu
+    Partida jogador; //o estado atual do jogo
 
     srand(time(NULL)); // muda a semente aleatoria a cada execucao
     inicializarPartidaVazia(&jogador); // comeca a struct limpa (sem partida ativa e frascos = NULL)
