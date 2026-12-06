@@ -8,10 +8,6 @@
 #include <string.h> // manipulacao de strings (strcmp, strlen, strcat, strncat, snprintf)
 #include <time.h>   // time() para gerar semente aleatoria
 
-excluir 1
-    excluir 2
-        excluir 3
-
 #define MAX_RANKING 10              // limite de ate 10 jogadores no ranking
 #define ARQUIVO_RANKING "ranking.rnk" // nome do arquivo binario do ranking
 #define MAX_NOME 51                 // 50 caracteres + '\0' para o nome do jogador
