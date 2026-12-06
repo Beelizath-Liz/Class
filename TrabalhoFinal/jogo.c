@@ -8,9 +8,9 @@
 #include <string.h> // manipulacao de strings (strcmp, strlen, strcat, strncat, snprintf)
 #include <time.h>   // time() para gerar semente aleatoria
 
-#ifdef _WIN32 // para caso a pessoa esteja no windows, poder usar cores no terminal
-    #include <windows.h>
-#endif
+excluir 1
+    excluir 2
+        excluir 3
 
 #define MAX_RANKING 10              // limite de ate 10 jogadores no ranking
 #define ARQUIVO_RANKING "ranking.rnk" // nome do arquivo binario do ranking
@@ -39,7 +39,6 @@ char menu(void); // imprime o menu principal, le a opcao digitada e retorna o ca
 void sobreJogo(void); // exibe objetivo, dificuldades, regras e comandos do jogo
 void sobreCriadora(void); // exibe informacoes sobre a criadora e o trabalho de BCC201
 void limpar_buffer(void); // limpa o buffer do teclado para evitar sujeira no proximo scanf
-void ativarCoresTerminal(void); // ativa suporte a sequencias ANSI no console (especialmente no Windows)
 void limparTela(void); // limpa a tela do terminal e joga o cursor para o topo
 const char *corFundoANSI(int cor); // retorna a sequencia ANSI de cor correspondente ao numero da cor
 const char *nomeCor(int cor); // retorna o nome da cor correspondente ao numero da cor
@@ -74,8 +73,7 @@ int main(void) {
     char menuResult;
     Partida jogador;
 
-    ativarCoresTerminal(); // habilita cores ANSI se estiver no Windows
-    srand((unsigned int)time(NULL)); // muda a semente aleatoria a cada execucao
+    srand(time(NULL)); // muda a semente aleatoria a cada execucao
     inicializarPartidaVazia(&jogador); // comeca a struct limpa (sem partida ativa e frascos = NULL)
 
     while (1) {
@@ -145,19 +143,6 @@ int main(void) {
                 continue;
         }
     }
-}
-
-void ativarCoresTerminal(void) {
-#ifdef _WIN32 // so compila esse trecho no Windows; no Linux o terminal ja entende ANSI direto
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE); // pega o identificador da saida do console
-    if (hOut != INVALID_HANDLE_VALUE) {
-        DWORD dwMode = 0;
-        if (GetConsoleMode(hOut, &dwMode)) { // le as configuracoes atuais do console
-            dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING; // liga a flag de sequencias virtuais ANSI
-            SetConsoleMode(hOut, dwMode); // aplica o novo modo no console
-        }
-    }
-#endif
 }
 
 void limparTela(void) { // funcao que limpa a tela e volta o cursor pro inicio
