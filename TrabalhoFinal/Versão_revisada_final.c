@@ -432,3 +432,445 @@ void criarperfil(Partida *jogador) { // configura jogador, dificuldade e tabulei
         strcat((*jogador).nome, "Jogador1");
     } else {
         limpar_buffer();
+    }
+
+    while (!valido) { // repete ate digitar uma dificuldade valida (1, 2 ou 3)
+        printf("\nSelecione a dificuldade:\n");
+        printf("1 - Facil (3 cores, 5 frascos)\n");
+        printf("2 - Medio (5 cores, 7 frascos)\n");
+        printf("3 - Dificil (7 cores, 9 frascos)\n");
+        printf("Opcao: ");
+        if (scanf("%d", &(*jogador).nivel) != 1) {
+            limpar_buffer();
+            printf("Opcao invalida! Digite 1, 2 ou 3.\n");
+            continue;
+        }
+        limpar_buffer();
+
+        if ((*jogador).nivel >= 1 && (*jogador).nivel <= 3) {
+            valido = 1;
+        } else {
+            printf("Opcao invalida! Digite 1, 2 ou 3.\n");
+        }
+    }
+
+    switch ((*jogador).nivel) { // define quantidade de cores e frascos conforme o nivel
+        case 1:
+            (*jogador).numCores = 3;
+            (*jogador).numFrascos = 5;
+            break;
+        case 2:
+            (*jogador).numCores = 5;
+            (*jogador).numFrascos = 7;
+            break;
+        case 3:
+            (*jogador).numCores = 7;
+            (*jogador).numFrascos = 9;
+            break;
+    }
+
+    (*jogador).movimentos = 0;
+    (*jogador).jogoAtivo = 1;
+    (*jogador).frascos = alocarFrascos((*jogador).numFrascos, CAPACIDADE_FRASCO);
+
+    if ((*jogador).frascos == NULL) {
+        printf("Erro ao alocar memoria para os frascos!\n");
+        (*jogador).jogoAtivo = 0;
+        return;
+    }
+
+    gerarFrascosAleatorios(jogador);
+}
+
+void garantirExtensaoPotion(char *destino, size_t tamDestino, const char *entrada) { // acrescenta .potion se faltar
+    const char *ext = ".potion";
+    size_t lenEntrada = strlen(entrada);
+    size_t lenExt = strlen(ext);
+
+    destino[0] = '\0';
+    strncat(destino, entrada, tamDestino - 1);
+
+    if (lenEntrada < lenExt || strcmp(entrada + lenEntrada - lenExt, ext) != 0) {
+        strncat(destino, ext, tamDestino - strlen(destino) - 1);
+    }
+}
+
+int validarFrascosCarregados(int **frascos, int numFrascos, int numCores) { // confere se o save carregado e valido
+    int contagem[8] = {0}; // conta quantas unidades de cada cor (1..7) aparecem no tabuleiro
+
+    for (int f = 0; f < numFrascos; f++) {
+        int achouVazio = 0; // marca se ja apareceu 0 no frasco (nao pode ter cor acima de 0)
+        for (int slot = 0; slot < CAPACIDADE_FRASCO; slot++) {
+            int val = frascos[f][slot];
+            if (val < 0 || val > numCores) { // cor fora do intervalo valido para o nivel
+                return 0;
+            }
+            if (val == 0) {
+                achouVazio = 1;
+            } else {
+                if (achouVazio == 1) { // buraco vazio no meio/baixo do frasco viola a regra do jogo
+                    return 0;
+                }
+                contagem[val]++;
+            }
+        }
+    }
+
+    for (int c = 1; c <= numCores; c++) { // cada cor do nivel precisa ter exatamente 4 unidades
+        if (contagem[c] != CAPACIDADE_FRASCO) {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+int salvarJogo(const Partida *p) { // grava nome, nivel (F/M/D), movimentos e frascos em arquivo texto
+    if ((*p).jogoAtivo == 0 || (*p).frascos == NULL) {
+        printf("\nNao ha partida em andamento para salvar.\n");
+        return 0;
+    }
+
+    char nomeBase[MAX_CAMINHO];
+    char nomeArquivo[MAX_CAMINHO];
+
+    printf("\nDigite o nome do arquivo para salvar (sem precisar digitar .potion): ");
+    if (scanf(" %119[^\n]", nomeBase) != 1) {
+        limpar_buffer();
+        printf("Nome de arquivo invalido.\n");
+        return 0;
+    }
+    limpar_buffer();
+
+    garantirExtensaoPotion(nomeArquivo, sizeof(nomeArquivo), nomeBase);
+
+    FILE *fp = fopen(nomeArquivo, "w"); // abre/cria arquivo texto para escrita
+    if (fp == NULL) {
+        printf("Erro ao criar o arquivo '%s'.\n", nomeArquivo);
+        return 0;
+    }
+
+    char letraNivel = ((*p).nivel == 1) ? 'F' :
+                      ((*p).nivel == 2) ? 'M' : 'D';
+
+    fprintf(fp, "%s\n", (*p).nome);         // linha 1: nome
+    fprintf(fp, "%c\n", letraNivel);       // linha 2: nivel (F, M ou D)
+    fprintf(fp, "%d\n", (*p).movimentos);  // linha 3: movimentos
+
+    for (int f = 0; f < (*p).numFrascos; f++) { // linha 4 em diante: cada frasco de baixo para cima
+        for (int slot = 0; slot < CAPACIDADE_FRASCO; slot++) {
+            fprintf(fp, "%d", (*p).frascos[f][slot]);
+            if (slot < CAPACIDADE_FRASCO - 1) {
+                fprintf(fp, " ");
+            }
+        }
+        fprintf(fp, "\n");
+    }
+
+    fclose(fp);
+    printf("Jogo salvo com sucesso em '%s'!\n", nomeArquivo);
+    return 1;
+}
+
+int carregarJogo(Partida *p) { // le um arquivo .potion, valida e restaura o estado da partida
+    char nomeBase[MAX_CAMINHO];
+    char nomeArquivo[MAX_CAMINHO];
+
+    printf("\nDigite o nome do arquivo salvo (ex.: jogo ou jogo.potion): ");
+    if (scanf(" %119[^\n]", nomeBase) != 1) {
+        limpar_buffer();
+        printf("Nome de arquivo invalido.\n");
+        return 0;
+    }
+    limpar_buffer();
+
+    garantirExtensaoPotion(nomeArquivo, sizeof(nomeArquivo), nomeBase);
+
+    FILE *fp = fopen(nomeArquivo, "r");
+    if (fp == NULL) {
+        printf("Nao foi possivel abrir o arquivo '%s'.\n", nomeArquivo);
+        return 0;
+    }
+
+    char nomeLido[MAX_NOME];
+    char letraNivel;
+    int movimentosLidos = 0;
+
+    if (fgets(nomeLido, sizeof(nomeLido), fp) == NULL) { // le nome do jogador
+        fclose(fp);
+        printf("Arquivo de save vazio ou invalido.\n");
+        return 0;
+    }
+    size_t len = strlen(nomeLido);
+    if (len > 0 && nomeLido[len - 1] == '\n') { // remove o '\n' do final se existir
+        nomeLido[len - 1] = '\0';
+    }
+
+    if (fscanf(fp, " %c", &letraNivel) != 1 || fscanf(fp, "%d", &movimentosLidos) != 1 || movimentosLidos < 0) {
+        fclose(fp);
+        printf("Erro ao ler cabecalho do arquivo '%s'.\n", nomeArquivo);
+        return 0;
+    }
+
+    int nivelLido = 0, coresLidas = 0, frascosLidos = 0; // define dimensoes conforme a letra do nivel
+    if (letraNivel == 'F' || letraNivel == 'f') {
+        nivelLido = 1;
+        coresLidas = 3;
+        frascosLidos = 5;
+    } else if (letraNivel == 'M' || letraNivel == 'm') {
+        nivelLido = 2;
+        coresLidas = 5;
+        frascosLidos = 7;
+    } else if (letraNivel == 'D' || letraNivel == 'd') {
+        nivelLido = 3;
+        coresLidas = 7;
+        frascosLidos = 9;
+    } else {
+        fclose(fp);
+        printf("Nivel invalido no arquivo '%s'.\n", nomeArquivo);
+        return 0;
+    }
+
+    int **novosFrascos = alocarFrascos(frascosLidos, CAPACIDADE_FRASCO); // aloca antes de mexer no jogo atual
+    if (novosFrascos == NULL) {
+        fclose(fp);
+        printf("Erro de memoria ao carregar o jogo.\n");
+        return 0;
+    }
+
+    for (int f = 0; f < frascosLidos; f++) { // le os valores de cada frasco
+        for (int slot = 0; slot < CAPACIDADE_FRASCO; slot++) {
+            if (fscanf(fp, "%d", &novosFrascos[f][slot]) != 1) {
+                fclose(fp);
+                for (int i = 0; i < frascosLidos; i++) { // limpa matriz temporaria se falhar
+                    free(novosFrascos[i]);
+                }
+                free(novosFrascos);
+                printf("Erro ao ler os frascos no arquivo '%s'.\n", nomeArquivo);
+                return 0;
+            }
+        }
+    }
+
+    fclose(fp);
+
+    if (!validarFrascosCarregados(novosFrascos, frascosLidos, coresLidas)) { // rejeita saves adulterados/corrompidos
+        for (int i = 0; i < frascosLidos; i++) {
+            free(novosFrascos[i]);
+        }
+        free(novosFrascos);
+        printf("Arquivo '%s' corrompido ou com configuracao de frascos invalida.\n", nomeArquivo);
+        return 0;
+    }
+
+    liberarFrascos(p); // agora que deu tudo certo, descarta frascos antigos (se houver)
+    (*p).nome[0] = '\0';
+    strncat((*p).nome, nomeLido, MAX_NOME - 1);
+    (*p).nivel = nivelLido;
+    (*p).numCores = coresLidas;
+    (*p).numFrascos = frascosLidos;
+    (*p).movimentos = movimentosLidos;
+    (*p).jogoAtivo = 1;
+    (*p).frascos = novosFrascos;
+
+    printf("Jogo de '%s' carregado com sucesso!\n", (*p).nome);
+    return 1;
+}
+
+int indiceTopo(const Partida *p, int f) { // varre do topo (3) para a base (0) atras do primeiro != 0
+    for (int slot = CAPACIDADE_FRASCO - 1; slot >= 0; slot--) {
+        if ((*p).frascos[f][slot] != 0) {
+            return slot;
+        }
+    }
+    return -1; // frasco totalmente vazio
+}
+
+int proximoSlotVazio(const Partida *p, int f) { // varre de baixo (0) para o topo (3) atras do primeiro 0
+    for (int slot = 0; slot < CAPACIDADE_FRASCO; slot++) {
+        if ((*p).frascos[f][slot] == 0) {
+            return slot;
+        }
+    }
+    return -1; // frasco totalmente cheio
+}
+
+int moverLiquido(Partida *p, int origemIdx, int destinoIdx, char *msgErro, size_t tamMsg) {
+    if (origemIdx < 0 || origemIdx >= (*p).numFrascos || // regra 1a: frascos precisam existir
+        destinoIdx < 0 || destinoIdx >= (*p).numFrascos) {
+        snprintf(msgErro, tamMsg, "Frasco inexistente! Escolha entre F1 e F%d.", (*p).numFrascos);
+        return 0;
+    }
+    if (origemIdx == destinoIdx) { // regra 1b: origem e destino diferentes
+        snprintf(msgErro, tamMsg, "Origem e destino devem ser frascos diferentes.");
+        return 0;
+    }
+
+    int topoOrig = indiceTopo(p, origemIdx);
+    if (topoOrig == -1) { // regra 2: origem nao pode estar vazia
+        snprintf(msgErro, tamMsg, "O frasco F%d esta vazio.", origemIdx + 1);
+        return 0;
+    }
+
+    int slotDest = proximoSlotVazio(p, destinoIdx);
+    if (slotDest == -1) { // regra 3: destino nao pode estar cheio
+        snprintf(msgErro, tamMsg, "O frasco F%d esta cheio.", destinoIdx + 1);
+        return 0;
+    }
+
+    int corOrig = (*p).frascos[origemIdx][topoOrig];
+    int topoDest = indiceTopo(p, destinoIdx);
+
+    if (topoDest != -1) { // regra 4: se destino nao estiver vazio, o topo tem que ter a mesma cor
+        int corDest = (*p).frascos[destinoIdx][topoDest];
+        if (corDest != corOrig) {
+            snprintf(msgErro, tamMsg, "Topo de F%d (%d) e diferente do topo de F%d (%d).",
+                     destinoIdx + 1, corDest, origemIdx + 1, corOrig);
+            return 0;
+        }
+    }
+
+    (*p).frascos[destinoIdx][slotDest] = corOrig; // transfere 1 unidade para o destino
+    (*p).frascos[origemIdx][topoOrig] = 0;      // remove da origem
+    (*p).movimentos++;                           // so conta movimento quando e valido
+    msgErro[0] = '\0';
+    return 1;
+}
+
+int verificarVitoria(const Partida *p) { // retorna 1 se cada frasco esta vazio ou cheio de 1 cor so
+    for (int f = 0; f < (*p).numFrascos; f++) {
+        int primeiro = (*p).frascos[f][0];
+
+        if (primeiro == 0) { // se comeca vazio, todos os slots tem que ser 0
+            for (int slot = 1; slot < CAPACIDADE_FRASCO; slot++) {
+                if ((*p).frascos[f][slot] != 0) {
+                    return 0;
+                }
+            }
+        } else { // se nao comeca vazio, todos os slots tem que ter exatamente a mesma cor
+            for (int slot = 1; slot < CAPACIDADE_FRASCO; slot++) {
+                if ((*p).frascos[f][slot] != primeiro) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+void imprimirFrascos(const Partida *p, const char *mensagemStatus) { // desenha o tabuleiro na tela
+    const char *nomeNivel = ((*p).nivel == 1) ? "FACIL" :
+                            ((*p).nivel == 2) ? "MEDIO" : "DIFICIL";
+
+    limparTela();
+    printf("\033[1;35m=== POTION SORT | JOGADOR: %s | NIVEL: %s ===\033[0m\n", (*p).nome, nomeNivel);
+    printf("Topo ->\n");
+
+    for (int slot = CAPACIDADE_FRASCO - 1; slot >= 0; slot--) { // imprime do topo (3) ate a base (0)
+        for (int f = 0; f < (*p).numFrascos; f++) {
+            int val = (*p).frascos[f][slot];
+            if (val == 0) {
+                printf("|   | ");
+            } else {
+                printf("|%s %d \033[0m| ", corFundoANSI(val), val);
+            }
+        }
+        printf("\n");
+    }
+
+    for (int f = 0; f < (*p).numFrascos; f++) { // base visual de cada frasco
+        printf("+---+ ");
+    }
+    printf("\n");
+
+    for (int f = 0; f < (*p).numFrascos; f++) { // rotulos F1, F2, ...
+        printf(" F%d   ", f + 1);
+    }
+    printf("\n");
+
+    printf("Legenda: ");
+    for (int c = 1; c <= (*p).numCores; c++) { // mostra so as cores usadas no nivel atual
+        printf("%s %d \033[0m=%s  ", corFundoANSI(c), c, nomeCor(c));
+    }
+    printf("\nMovimentos realizados: %d\n", (*p).movimentos);
+
+    if (mensagemStatus != NULL && mensagemStatus[0] != '\0') { // exibe erro ou aviso da ultima acao
+        printf("\033[1;33mAviso: %s\033[0m\n", mensagemStatus);
+    }
+    printf("\n");
+}
+
+void jogarPartida(Partida *p) { // loop da rodada ate vencer ou voltar para o menu
+    char entrada[32];
+    char aviso[128] = "";
+
+    if ((*p).frascos == NULL) {
+        return;
+    }
+
+    while (1) {
+        imprimirFrascos(p, aviso);
+        aviso[0] = '\0'; // limpa o aviso depois de mostrar uma vez
+
+        if (verificarVitoria(p)) { // checa vitoria apos cada movimento valido e atualiza ranking
+            int pos = registrarNoRanking(p);
+            printf("\n\033[1;32m+========================================================+\033[0m\n");
+            printf("\033[1;32m|\033[0m               \033[1;33m*** VITORIA DO ALQUIMISTA ***\033[0m            \033[1;32m|\033[0m\n");
+            printf("\033[1;32m+========================================================+\033[0m\n");
+            printf("  Parabens, %s! Voce ajudou o Alquimista!\n", (*p).nome);
+            printf("  Total de movimentos: %d\n", (*p).movimentos);
+            if (pos >= 1 && pos <= MAX_RANKING) {
+                printf("  Colocacao no ranking: %do lugar (Top %d)!\n", pos, MAX_RANKING);
+            } else {
+                printf("  Desta vez nao entrou entre os %d melhores do ranking.\n", MAX_RANKING);
+            }
+            printf("\033[1;32m+========================================================+\033[0m\n");
+            (*p).jogoAtivo = 0; // encerra a partida ativa apos a vitoria
+            printf("Pressione Enter para voltar ao menu...");
+            limpar_buffer();
+            return;
+        }
+
+        printf("Digite a movimentacao dos frascos (S para salvar, 0 para voltar ao menu)\n");
+        printf("Digite os frascos de origem e o destino (ex.: 14): ");
+        if (scanf("%31s", entrada) != 1) {
+            limpar_buffer();
+            snprintf(aviso, sizeof(aviso), "Entrada invalida.");
+            continue;
+        }
+        limpar_buffer();
+
+        if (strcmp(entrada, "0") == 0) { // pede confirmacao antes de voltar ao menu
+            char resp;
+            printf("Deseja voltar ao menu principal (S/N): ");
+            if (scanf(" %c", &resp) == 1) {
+                limpar_buffer();
+                if (resp == 'S' || resp == 's') {
+                    return;
+                }
+            } else {
+                limpar_buffer();
+            }
+            continue;
+        }
+
+        if (strcmp(entrada, "s") == 0 || strcmp(entrada, "S") == 0) { // atalho para salvar durante a partida
+            if (salvarJogo(p)) {
+                snprintf(aviso, sizeof(aviso), "Partida salva com sucesso!");
+            } else {
+                snprintf(aviso, sizeof(aviso), "Nao foi possivel salvar a partida.");
+            }
+            continue;
+        }
+
+        if (strlen(entrada) != 2 || entrada[0] < '1' || entrada[0] > '9' || // aceita apenas 2 digitos de 1 a 9
+            entrada[1] < '1' || entrada[1] > '9') {
+            snprintf(aviso, sizeof(aviso), "Entrada invalida! Digite dois numeros de frasco (ex.: 12), S ou 0.");
+            continue;
+        }
+
+        int origem = (entrada[0] - '0') - 1; // converte caractere '1'..'9' para indice 0..8
+        int destino = (entrada[1] - '0') - 1;
+        moverLiquido(p, origem, destino, aviso, sizeof(aviso));
+    }
+}
