@@ -201,27 +201,40 @@ char menu(void) { // imprime o menu principal estilizado em ASCII + ANSI, le a o
     return opcao;
 }
 
-void sobreJogo(void) { // exibe objetivo, niveis, regras de movimentacao e comandos
+
+void sobreJogo(void) {
     printf("\n\033[1;35m+==============================================================+\033[0m\n");
     printf("\033[1;35m|\033[0m                    \033[1;33m*** COMO JOGAR ***\033[0m                        \033[1;35m|\033[0m\n");
     printf("\033[1;35m+==============================================================+\033[0m\n");
-    printf("Objetivo: Organize os liquidos ate que cada frasco esteja\n");
-    printf("vazio ou completamente cheio com 4 unidades da mesma cor.\n\n");
-    printf("Niveis de dificuldade:\n");
-    printf("  1 - Facil   : 3 cores e 5 frascos (3 cheios, 2 vazios)\n");
-    printf("  2 - Medio   : 5 cores e 7 frascos (5 cheios, 2 vazios)\n");
-    printf("  3 - Dificil : 7 cores e 9 frascos (7 cheios, 2 vazios)\n\n");
-    printf("Regras de movimentacao:\n");
-    printf("  1. Informe origem e destino juntos (ex.: 14 move de F1 -> F4).\n");
-    printf("  2. Origem e destino devem existir e ser frascos diferentes.\n");
-    printf("  3. O frasco de origem nao pode estar vazio.\n");
-    printf("  4. O frasco de destino nao pode estar cheio.\n");
-    printf("  5. O destino deve estar vazio ou ter o mesmo numero no topo.\n");
-    printf("  6. Cada jogada transfere 1 unidade do topo da origem ao destino.\n\n");
-    printf("Comandos durante a partida:\n");
-    printf("  [12..89] Mover liquido   |   [S] Salvar   |   [0] Voltar ao menu\n");
-    printf("\033[1;35m+==============================================================+\033[0m\n\n");
+
+    printf("\n\033[1;36mOBJETIVO\033[0m\n");
+    printf("Organize os liquidos nos frascos de acordo com suas cores.\n");
+    printf("O jogo termina quando cada frasco estiver vazio ou contiver\n");
+    printf("4 unidades de liquido da mesma cor.\n");
+
+    printf("\n\033[1;36mNIVEIS DE DIFICULDADE\033[0m\n");
+    printf("  1 - Facil   : 3 cores e 5 frascos (3 cheios e 2 vazios)\n");
+    printf("  2 - Medio   : 5 cores e 7 frascos (5 cheios e 2 vazios)\n");
+    printf("  3 - Dificil : 7 cores e 9 frascos (7 cheios e 2 vazios)\n");
+
+    printf("\n\033[1;36mREGRAS DE MOVIMENTACAO\033[0m\n");
+    printf("  1. Escolha o frasco de origem e o frasco de destino.\n");
+    printf("  2. Os dois frascos devem existir e ser diferentes.\n");
+    printf("  3. O frasco de origem deve conter pelo menos uma unidade.\n");
+    printf("  4. O frasco de destino deve ter espaco disponivel.\n");
+    printf("  5. Voce so pode colocar liquido em um frasco vazio ou\n");
+    printf("     em um frasco que tenha a mesma cor no topo.\n");
+    printf("  6. Cada jogada transfere apenas uma unidade do topo\n");
+    printf("     do frasco de origem para o frasco de destino.\n");
+
+    printf("\n\033[1;36mCOMANDOS DURANTE A PARTIDA\033[0m\n");
+    printf("  [12..89]  Escolher origem e destino dos frascos\n");
+    printf("  [S]       Salvar o progresso da partida\n");
+    printf("  [0]       Voltar ao menu principal\n");
+
+    printf("\n\033[1;35m+==============================================================+\033[0m\n\n");
 }
+
 
 void sobreCriadora(void) { // apresentacao da aluna e contexto do trabalho em BCC201
     printf("\n\033[1;35m+==============================================================+\033[0m\n");
