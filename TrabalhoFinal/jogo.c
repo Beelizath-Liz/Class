@@ -173,7 +173,7 @@ void limpar_buffer(void) { // descarta o que sobrou no teclado ate o '\n' ou fim
     }
 }
 
-char menu(void) { // imprime o menu principal estilizado em ASCII + ANSI, le a opcao e retorna
+char menu(void) {
     char opcao;
 
     printf("\n\033[1;35m+====================================================+\033[0m\n");
@@ -182,16 +182,17 @@ char menu(void) { // imprime o menu principal estilizado em ASCII + ANSI, le a o
     printf("\033[1;35m+====================================================+\033[0m\n");
     printf("\033[1;35m|\033[0m  \033[1;32m[N]\033[0m Novo jogo            \033[1;36m[C]\033[0m Carregar jogo salvo \033[1;35m|\033[0m\n");
     printf("\033[1;35m|\033[0m  \033[1;33m[S]\033[0m Salvar jogo          \033[1;34m[R]\033[0m Visualizar ranking  \033[1;35m|\033[0m\n");
-    printf("\033[1;35m|\033[0m  \033[1;35m[A]\033[0m Instrucoes           \033[0m\n");
+    printf("\033[1;35m|\033[0m  \033[1;35m[A]\033[0m Instrucoes                                      \033[1;35m|\033[0m\n");
     printf("\033[1;35m+----------------------------------------------------+\033[0m\n");
     printf("\033[1;35m|\033[0m  \033[1;31m[X]\033[0m Sair do programa                                  \033[1;35m|\033[0m\n");
     printf("\033[1;35m+====================================================+\033[0m\n");
     printf("\033[1;33m >> Escolha uma opcao: \033[0m");
 
-    if (scanf(" %c", &opcao) != 1) { // o espaco antes de %c ignora espacos/quebras anteriores
+    if (scanf(" %c", &opcao) != 1) {
         limpar_buffer();
         return '?';
     }
+
     limpar_buffer();
     return opcao;
 }
