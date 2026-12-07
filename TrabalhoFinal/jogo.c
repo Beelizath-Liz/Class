@@ -33,7 +33,6 @@ typedef struct { // Estrutura usada para criar o perfil e controlar o estado do 
 // prototipos das funcoes de menu, interface e terminal
 char menu(void); // imprime o menu principal, le a opcao digitada e retorna o caractere
 void sobreJogo(void); // exibe objetivo, dificuldades, regras e comandos do jogo
-void sobreCriadora(void); // exibe informacoes sobre a criadora e o trabalho de BCC201
 void limpar_buffer(void); // limpa o buffer do teclado para evitar sujeira no proximo scanf
 void limparTela(void); // limpa a tela do terminal e joga o cursor para o topo
 const char *corFundoANSI(int cor); // retorna a sequencia ANSI de cor correspondente ao numero da cor
@@ -111,11 +110,7 @@ int main(void) {
             case 'A':
                 sobreJogo(); // exibe regras, niveis e comandos
                 continue;
-
-            case '3':
-                sobreCriadora(); // exibe informacoes sobre a criadora e o trabalho
-                continue;
-
+            
             case 'x':
             case 'X':
                 if (jogador.jogoAtivo == 1 && jogador.frascos != NULL) { // se tem jogo ativo, pergunta se quer salvar
@@ -233,19 +228,6 @@ void sobreJogo(void) {
     printf("  [0]       Voltar ao menu principal\n");
 
     printf("\n\033[1;35m+==============================================================+\033[0m\n\n");
-}
-
-
-void sobreCriadora(void) { // apresentacao da aluna e contexto do trabalho em BCC201
-    printf("\n\033[1;35m+==============================================================+\033[0m\n");
-    printf("\033[1;35m|\033[0m                  \033[1;33m*** SOBRE A CRIADORA ***\033[0m                    \033[1;35m|\033[0m\n");
-    printf("\033[1;35m+==============================================================+\033[0m\n");
-    printf("Meu nome e Elizabeth Ferreira, tenho 19 anos e sou estudante\n");
-    printf("de Ciencia da Computacao na UFOP.\n");
-    printf("Este jogo foi desenvolvido como Trabalho Final da disciplina\n");
-    printf("de Introducao a Programacao (BCC201), aplicando alocacao\n");
-    printf("dinamica, structs, modularizacao e manipulacao de arquivos.\n");
-    printf("\033[1;35m+==============================================================+\033[0m\n\n");
 }
 
 int compararRanking(const void *a, const void *b) { // funcao usada pelo qsort para ordenar o ranking
